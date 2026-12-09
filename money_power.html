@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MONEY POWER | App Links Hub</title>
+<style>
+:root{--green:#39ff14;--bg:#050906;--panel:#101810;--muted:#a9b5a9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#10210f,#050906 60%);color:#f4fff2;font:16px system-ui,Arial}
+header{padding:22px 16px;text-align:center;border-bottom:1px solid #214d20;background:#050805}
+.logo{font-size:28px;font-weight:900}.logo span{color:var(--green)}header p{color:var(--muted);margin:6px}
+main{max-width:1050px;margin:auto;padding:22px 16px}.hero{padding:24px;border:1px solid #2b8e20;border-radius:18px;background:linear-gradient(130deg,#112111,#070a07);text-align:center}
+.hero h1{font-size:clamp(26px,5vw,42px);margin:0 0 8px}.hero h1 span{color:var(--green)}.hero p{color:#c7d5c5}
+.search{width:100%;padding:13px;border-radius:12px;border:1px solid #2d6428;background:#0b120b;color:white;margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.card{border:1px solid #276d20;border-radius:16px;background:var(--panel);padding:18px;box-shadow:0 0 14px #0a2507}.badge{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:14px;background:#183218;color:var(--green);font-weight:900;font-size:20px}.card h3{margin:12px 0 4px}.card p{color:var(--muted);min-height:42px}.btn{display:block;text-align:center;text-decoration:none;background:var(--green);color:#061006;font-weight:800;padding:12px;border-radius:12px;margin-top:12px}
+.notice{font-size:13px;color:#aeb8ae;margin-top:22px;border-top:1px solid #263326;padding-top:14px}
+.admin{margin-top:28px;border:1px solid #344334;border-radius:16px;padding:18px;background:#0b100b}.admin h2{margin-top:0}.admin input,.admin textarea{width:100%;margin:7px 0;padding:11px;border-radius:9px;background:#050805;border:1px solid #344334;color:white}.admin button{cursor:pointer;border:0;border-radius:10px;padding:12px 15px;font-weight:bold;background:#d7ffd0;color:#071006;margin:5px 5px 5px 0}.secondary{background:#293529!important;color:white!important}
+footer{text-align:center;padding:22px;color:#9baa98;border-top:1px solid #203020}
+</style>
+</head>
+<body>
+<header><div class="logo"><span>MONEY</span> POWER</div><p>MONEY POWER APP HUB · All your app links in one place</p></header>
+<main>
+<section class="hero"><h1>Welcome to <span>MONEY POWER</span></h1><p>Explore app links in one place.</p></section>
+<input class="search" id="search" placeholder="Search apps..." oninput="render()">
+<section class="grid" id="cards"></section>
+<section class="admin">
+<h2>🔧 Add / Manage links (this device)</h2>
+<p style="color:#a9b5a9">Yeh simple local editor hai. Entries isi browser/device mein save hoti hain. Public live website par changes publish karne ke liye HTML edit karke dobara deploy karna hoga; secure admin/backend included nahi.</p>
+<input id="appname" placeholder="App name">
+<input id="url" placeholder="Referral URL (https://...)">
+<textarea id="desc" placeholder="Short description (optional)" rows="2"></textarea>
+<button onclick="addApp()">Add app</button><button class="secondary" onclick="exportData()">Export list</button><button class="secondary" onclick="resetApps()">Reset sample entries</button>
+<div id="msg" style="color:#b9ffad"></div>
+</section>
+<p class="notice">Notice: Links are provided for informational purposes. Check the app's legitimacy, terms, age requirements and local laws before using or promoting it. No earnings or bonus are guaranteed. This directory does not accept deposits or facilitate wagering.</p>
+</main><footer>MONEY POWER · Play responsibly · 18+ where applicable</footer>
+<script>
+const sample=[
+{name:"Your App 1",url:"https://example.com/ref1",desc:"Replace this sample with your verified referral link."},
+{name:"Your App 2",url:"https://example.com/ref2",desc:"Add a short, accurate app description."},
+{name:"Your App 3",url:"https://example.com/ref3",desc:"No bonus or earning claim is implied."}
+];
+let apps=JSON.parse(localStorage.getItem("apphub-items")||"null")||sample;
+function save(){localStorage.setItem("apphub-items",JSON.stringify(apps));}
+function safeUrl(u){try{let x=new URL(u);return ["https:","http:"].includes(x.protocol)?x.href:null}catch{return null}}
+function render(){let q=document.getElementById("search").value.toLowerCase();let list=apps.filter(a=>a.name.toLowerCase().includes(q));document.getElementById("cards").innerHTML=list.map((a,i)=>{let u=safeUrl(a.url);return `<article class="card"><div class="badge">${a.name.slice(0,2).toUpperCase()}</div><h3>${esc(a.name)}</h3><p>${esc(a.desc||"App referral link")}</p>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Visit app ↗</a>`:"<span>Invalid URL</span>"}<button class="secondary" onclick="removeApp(${apps.indexOf(a)})">Remove</button></article>`}).join("")||"<p>No apps found.</p>"}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function addApp(){let n=document.getElementById("appname").value.trim(),u=document.getElementById("url").value.trim(),d=document.getElementById("desc").value.trim();if(!n||!safeUrl(u)){document.getElementById("msg").textContent="App name aur valid http(s) URL daalein.";return}apps.push({name:n,url:u,desc:d});save();render();document.getElementById("msg").textContent="Added on this device.";document.getElementById("appname").value="";document.getElementById("url").value="";document.getElementById("desc").value=""}
+function removeApp(i){apps.splice(i,1);save();render()}
+function resetApps(){if(confirm("Sample list restore karein?")){apps=sample.slice();save();render()}}
+function exportData(){let b=new Blob([JSON.stringify(apps,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="app-links.json";a.click();URL.revokeObjectURL(a.href)}
+render();
+</script></body></html>
